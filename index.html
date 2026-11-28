@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RISA Growth Center — Sponsorship (Mumbai)</title>
+  <meta name="description" content="Working sponsor-growth analytics dashboard, campaign/task manager and grounded AI copilot for CampusFest Mumbai.">
+  <link rel="stylesheet" href="styles.css?v=11">
+  <script src="data.js?v=11" defer></script>
+  <script src="analytics.js?v=11" defer></script>
+  <script src="chatbot.js?v=11" defer></script>
+  <script src="app.js?v=11" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">R</div>
+        <div>
+          <div class="brand-title">RISA Growth Center</div>
+          <div class="brand-sub">Sponsorship · Mumbai 2026</div>
+        </div>
+      </div>
+
+      <nav class="nav" id="nav">
+        <button class="nav-item active" data-view="dashboard">Dashboard</button>
+        <button class="nav-item" data-view="manage">Manage <span class="nav-badge" id="navTaskCount">0</span></button>
+        <button class="nav-item" data-view="copilot">Copilot</button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="foot-note">Built on the supplied synthetic sponsor dataset. All figures recompute live.</div>
+        <button class="ghost-btn small" id="resetAll">Reset demo state</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow">Challenge B · Sponsorship Growth</div>
+          <h1 id="viewTitle">Growth command center</h1>
+        </div>
+        <div class="top-actions">
+          <label class="asof-control">
+            <span>As of (IST)</span>
+            <input type="date" id="asOfDate" min="2025-01-15" max="2025-04-20" value="2025-04-20">
+          </label>
+          <button class="primary-btn" id="runDemo">▶ Run guided workflow</button>
+        </div>
+      </header>
+
+      <div class="content">
+        <section class="view active" id="view-dashboard"></section>
+        <section class="view" id="view-manage"></section>
+        <section class="view" id="view-copilot"></section>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
