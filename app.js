@@ -96,6 +96,7 @@
   function recompute() {
     analytics = A.compute(state);
     render();
+    renderFloatingChat(analytics);
   }
 
   /* ---------------- Helpers ---------------- */
@@ -627,6 +628,43 @@
     return full;
   }
 
+  function confirmPending() {
+    if (!copilot || !copilot.memory.pending) return;
+    const text = copilot.confirm();
+    state.copilotMemory = copilot.memory;
+    state.chat.push({ role: "bot", text, ts: Date.now() });
+    save(); recompute();
+  }
+
+  function cancelPending() {
+    if (!copilot || !copilot.memory.pending) return;
+    const text = copilot.cancel();
+    state.copilotMemory = copilot.memory;
+    state.chat.push({ role: "bot", text, ts: Date.now() });
+    save(); recompute();
+  }
+
+  function renderFloatingChat(m) {
+    const host = document.getElementById("floatingChat");
+    if (!host || !copilot) return;
+    const log = document.getElementById("fcLog");
+    log.innerHTML = state.chat.length
+      ? state.chat.map((msg) => '<div class="msg ' + esc(msg.role) + '">' + markdown(msg.text) + '</div>').join("")
+      : '<div class="msg bot">Hi — ask about the funnel, campaigns, targets or tasks. I answer from the live dataset.</div>';
+    log.scrollTop = log.scrollHeight;
+    const pending = copilot.memory.pending;
+    document.getElementById("fcPending").innerHTML = pending && pending.type === "task"
+      ? '<strong>Pending action</strong>' + esc(pending.task.title) +
+        '<div class="pending-actions"><button class="primary-btn small" id="fcConfirm">Confirm</button>' +
+        '<button class="ghost-btn small" id="fcCancel">Discard</button></div>'
+      : "";
+    const chips = ["Which campaign is best?", "Why is cold failing?", "What should we prioritize?", "Are we on track?"];
+    document.getElementById("fcChips").innerHTML = chips.map((c) =>
+      '<button class="chip" data-fcchip="' + esc(c) + '">' + esc(c) + '</button>').join("");
+    document.getElementById("fcStatus").textContent = "Live · as of " + m.asOf + " · grounded in current data";
+    document.getElementById("chatFab").classList.toggle("has-pending", !!pending);
+  }
+
   function renderCopilot(m) {
     const messages = state.chat.map((msg) =>
       '<div class="msg ' + esc(msg.role) + '">' + markdown(msg.text) + '</div>').join("");
@@ -666,19 +704,9 @@
     });
     document.querySelectorAll("[data-chip]").forEach((b) => b.addEventListener("click", () => sendChat(b.dataset.chip, true)));
     const confirmBtn = document.getElementById("confirmTask");
-    if (confirmBtn) confirmBtn.addEventListener("click", () => {
-      const text = copilot.confirm();
-      state.copilotMemory = copilot.memory;
-      state.chat.push({ role: "bot", text, ts: Date.now() });
-      save(); recompute();
-    });
+    if (confirmBtn) confirmBtn.addEventListener("click", confirmPending);
     const cancelBtn = document.getElementById("cancelTask");
-    if (cancelBtn) cancelBtn.addEventListener("click", () => {
-      const text = copilot.cancel();
-      state.copilotMemory = copilot.memory;
-      state.chat.push({ role: "bot", text, ts: Date.now() });
-      save(); recompute();
-    });
+    if (cancelBtn) cancelBtn.addEventListener("click", cancelPending);
   }
 
   function sendChatFromInput() {
@@ -692,7 +720,7 @@
   function sendChat(text, immediate, fromDemo) {
     if (!text || (demoRunning && !fromDemo)) return;
     state.chat.push({ role: "user", text, ts: Date.now() });
-    save(); renderCopilot(analytics);
+    save(); renderCopilot(analytics); renderFloatingChat(analytics);
     const deliver = () => {
       let answer;
       const q = text.toLowerCase().trim();
@@ -824,6 +852,35 @@
       copilot.memory.lastText = state.copilotMemory.lastText || null;
       copilot.memory.pending = state.copilotMemory.pending || null;
     }
+    const floating = document.getElementById("floatingChat");
+    const fab = document.getElementById("chatFab");
+    fab.addEventListener("click", () => {
+      const open = floating.classList.toggle("open");
+      floating.setAttribute("aria-hidden", String(!open));
+      if (open) {
+        renderFloatingChat(analytics);
+        setTimeout(() => document.getElementById("fcInput").focus(), 0);
+      }
+    });
+    document.getElementById("fcClose").addEventListener("click", () => {
+      floating.classList.remove("open");
+      floating.setAttribute("aria-hidden", "true");
+    });
+    document.getElementById("fcForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("fcInput");
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = "";
+      sendChat(text, true);
+    });
+    floating.addEventListener("click", (e) => {
+      const chip = e.target.closest("[data-fcchip]");
+      if (chip) { sendChat(chip.dataset.fcchip, true); return; }
+      if (e.target.closest("#fcConfirm")) { confirmPending(); return; }
+      if (e.target.closest("#fcCancel")) cancelPending();
+    });
+
     document.getElementById("nav").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-view]");
       if (btn) setView(btn.dataset.view);
@@ -840,9 +897,10 @@
       analytics = A.compute(state);
       copilot = window.Chatbot.createCopilot(() => ({ analytics, data: state.data }), { createTask });
       document.getElementById("asOfDate").value = state.asOf;
-      setView("overview"); toast("Demo state reset.");
+      setView("dashboard"); toast("Demo state reset.");
     });
     document.getElementById("asOfDate").value = state.asOf;
     setView(state.view || "dashboard");
+    renderFloatingChat(analytics);
   });
 })();

@@ -148,7 +148,7 @@ The UI is deliberately simple and high-contrast: **black, white and grey only**,
 ### Tabs
 1. **Dashboard** — four KPI cards, an executive diagnosis banner, and six lightweight figures: a proportional funnel diagram, progress-to-target bars, a grouped warm-vs-cold comparison, a cumulative confirmed-value line chart, conversion-health cards and a campaign cash ranking. The as-of date selector (2025-01-15 → 2025-04-20) rebuilds every figure and prevents future outcomes leaking into earlier snapshots.
 2. **Manage** — four collapsible sections: campaign budgets, tasks, pipeline (editable stage/value for all 58 opportunities) and data & assumptions (source tables, search, JSON import/export, collection rate, cash target and benchmarks). Edits append a new effective version at the selected as-of date and flow into every analytics and chatbot answer.
-3. **Copilot** — chat with suggestion chips, approval queue and the guided workflow button.
+3. **Copilot** — full chat view with suggestion chips, approval queue and grounding cards. A compact **floating copilot** is also available from a button in the bottom-right corner on **every tab**, sharing the same conversation, memory and task-confirmation flow.
 
 ### Persistence
 State is stored in browser `localStorage` under `risa_sponsor_state_v1`: data, as-of date, assumptions, campaign budgets, opportunity overrides, tasks, chat and copilot memory. **Reset demo state** restores the original dataset.
