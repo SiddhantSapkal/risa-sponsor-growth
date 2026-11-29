@@ -212,6 +212,45 @@
     }).join("");
   }
 
+  function diagnosisBanner(m) {
+    const b = m.bottleneck;
+    const warm = m.groupMetrics.warm_or_inbound;
+    const share = m.reportedCash > 0 ? warm.reportedCash / m.reportedCash : 0;
+    const gapLine = b && b.deficit > 0
+      ? "Largest funnel gap: <b>" + esc(b.name) + "</b> at " + A.fmtPct(b.actual) +
+        " vs " + A.fmtPct(b.benchmark) + " benchmark."
+      : "All funnel stages meet or beat their benchmark at this snapshot.";
+    const cashLine = m.reportedCash > 0
+      ? "Warm/inbound produced <b>" + A.fmtPct(share) + "</b> of reported confirmed value."
+      : "No confirmed value has been recorded by this date.";
+    return '<div class="diagnosis"><div class="diagnosis-icon">✦</div><div>' +
+      '<div class="diagnosis-title">Executive read</div>' +
+      '<div class="diagnosis-text">' + gapLine + " " + cashLine + '</div></div></div>';
+  }
+
+  function rateHealth(m) {
+    return '<div class="health-grid">' + (m.rates || []).map((r) => {
+      const gap = r.actual - r.benchmark;
+      const cls = gap < 0 ? "below" : "ok";
+      return '<div class="health-item ' + cls + '"><span>' + esc(r.name) + '</span>' +
+        '<strong>' + A.fmtPct(r.actual) + '</strong>' +
+        '<small>bench ' + A.fmtPct(r.benchmark) + " · " + (gap < 0 ? "−" : "+") + A.fmtPct(Math.abs(gap)) + '</small></div>';
+    }).join("") + '</div>';
+  }
+
+  function campaignBars(m) {
+    const rows = m.campaignMetrics.slice()
+      .sort((a, b) => b.reportedCash - a.reportedCash || b.opportunities - a.opportunities)
+      .slice(0, 6);
+    const max = Math.max(...rows.map((r) => r.reportedCash), 1);
+    return rows.map((r) =>
+      '<div class="campaign-row"><div class="campaign-name">' + esc(r.name) +
+      '<span>' + r.confirmed + ' confirmed · ' + r.opportunities + ' opps</span></div>' +
+      '<div class="campaign-track"><div class="campaign-fill" style="width:' +
+      Math.max(2, (r.reportedCash / max) * 100) + '%"></div></div>' +
+      '<div class="campaign-value">' + A.fmtMoney(r.reportedCash) + '</div></div>').join("");
+  }
+
   /* ---------------- Views ---------------- */
 
   /* ---------------- Simple views ---------------- */
@@ -226,6 +265,7 @@
       kpi("Deals vs goal", m.confirmedDeals + " / " + (m.target ? m.target.deals : "—"), m.dealTargetGap + " more needed") +
       kpi("Open pipeline", A.fmtMoney(m.openPipelineValue), m.openPipelineCount + " open deals") +
       '</div>' +
+      diagnosisBanner(m) +
       '<div class="grid-2">' +
       '<div class="card"><div class="card-title">Acquisition funnel</div>' + funnelDiagram(m) +
       '<div class="note" style="margin-top:10px">' + m.qualifiedNoOpp + ' qualified brands still have no opportunity.</div></div>' +
@@ -238,6 +278,12 @@
       '<div class="card"><div class="card-title">Cumulative confirmed value</div>' +
       '<div class="chart-wrap">' + svgTrend(m.trend) + '</div>' +
       '<div class="note">Reported INR by confirmation month, as of ' + esc(m.asOf) + '.</div></div>' +
+      '</div>' +
+      '<div class="grid-2">' +
+      '<div class="card"><div class="card-title">Conversion health</div>' + rateHealth(m) +
+      '<div class="note" style="margin-top:10px">Dots compare the current funnel rate with the editable planning benchmark.</div></div>' +
+      '<div class="card"><div class="card-title">Cash by campaign</div>' + campaignBars(m) +
+      '<div class="note" style="margin-top:10px">Top six campaigns by reported confirmed value.</div></div>' +
       '</div>' +
       '<div class="card"><div class="card-title">Next best action</div>' +
       '<p>Close the <b>' + m.openPipelineCount + '</b> open deals worth <b>' + A.fmtMoney(m.openPipelineValue) + '</b>, then scale warm introductions. Cash gap to stretch: <b>' + A.fmtMoney(m.cashTargetGap) + '</b>.</p>' +

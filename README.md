@@ -146,7 +146,7 @@ The sponsor workbook has `confirmed_value_inr` but **no receipts, payment dates 
 The UI is deliberately simple and high-contrast: **black, white and grey only**, three tabs, and collapsible sections instead of a crowded dashboard.
 
 ### Tabs
-1. **Dashboard** — four KPI cards plus four lightweight figures: a proportional funnel diagram, progress-to-target bars, a grouped warm-vs-cold comparison and a cumulative confirmed-value line chart. The as-of date selector (2025-01-15 → 2025-04-20) rebuilds every figure and prevents future outcomes leaking into earlier snapshots.
+1. **Dashboard** — four KPI cards, an executive diagnosis banner, and six lightweight figures: a proportional funnel diagram, progress-to-target bars, a grouped warm-vs-cold comparison, a cumulative confirmed-value line chart, conversion-health cards and a campaign cash ranking. The as-of date selector (2025-01-15 → 2025-04-20) rebuilds every figure and prevents future outcomes leaking into earlier snapshots.
 2. **Manage** — four collapsible sections: campaign budgets, tasks, pipeline (editable stage/value for all 58 opportunities) and data & assumptions (source tables, search, JSON import/export, collection rate, cash target and benchmarks). Edits append a new effective version at the selected as-of date and flow into every analytics and chatbot answer.
 3. **Copilot** — chat with suggestion chips, approval queue and the guided workflow button.
 
