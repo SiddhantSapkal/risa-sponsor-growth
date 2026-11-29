@@ -169,6 +169,35 @@ tr.done td { text-decoration: line-through; color: var(--muted); }
 .toast { position: fixed; right: 20px; bottom: 20px; background: var(--dark); color: #fff; padding: 11px 15px; border-radius: 9px; font-weight: 700; font-size: 12.5px; opacity: 0; transform: translateY(8px); transition: .18s; z-index: 50; box-shadow: var(--shadow); }
 .toast.show { opacity: 1; transform: translateY(0); }
 
+/* Dashboard figures */
+.viz-row { display: grid; grid-template-columns: 132px 1fr 44px; gap: 10px; align-items: center; padding: 7px 0; }
+.viz-label { font-size: 11px; font-weight: 700; color: var(--ink-soft); }
+.viz-rate { display: block; font-size: 9px; font-weight: 500; color: var(--muted); margin-top: 1px; }
+.viz-track { height: 22px; background: #f1f5f9; border-radius: 12px; overflow: hidden; }
+.viz-fill { height: 100%; min-width: 5px; border-radius: 12px; }
+.viz-value { text-align: right; font-weight: 800; color: var(--dark); }
+
+.chart-wrap { width: 100%; overflow: hidden; }
+.chart-wrap svg { width: 100%; height: auto; display: block; }
+
+.channel-table { display: grid; gap: 2px; }
+.channel-head, .channel-row { display: grid; grid-template-columns: 104px 1fr 1fr; gap: 10px; align-items: center; }
+.channel-head { font-size: 9px; text-transform: uppercase; letter-spacing: .4px; color: var(--muted); padding-bottom: 5px; }
+.channel-head b:nth-child(2) { color: #0e9382; }
+.channel-head b:nth-child(3) { color: #c4546b; }
+.channel-label { font-size: 11px; font-weight: 700; color: var(--ink-soft); }
+.mini-track { position: relative; height: 20px; background: #f1f5f9; border-radius: 10px; }
+.mini-fill { position: absolute; left: 0; top: 0; height: 100%; border-radius: 10px; min-width: 4px; }
+.mini-fill.warm { background: var(--teal-soft); border-left: 3px solid #0e9382; }
+.mini-fill.cold { background: var(--rose-soft); border-left: 3px solid #c4546b; }
+.mini-track em { position: relative; margin-left: 8px; font-style: normal; font-size: 10px; font-weight: 800; color: var(--ink); }
+
+.target-row { margin-bottom: 13px; }
+.target-top { display: flex; justify-content: space-between; gap: 10px; font-size: 11px; margin-bottom: 5px; }
+.target-top span { color: var(--muted); }
+.target-track { height: 12px; background: #f1f5f9; border-radius: 8px; overflow: hidden; }
+.target-fill { height: 100%; border-radius: 8px; background: linear-gradient(90deg, #0e9382, #3f72ce); }
+
 @media (max-width: 1000px) {
   .kpi-grid { grid-template-columns: 1fr 1fr; }
   .grid-2, .chat-layout { grid-template-columns: 1fr; }

@@ -162,6 +162,56 @@
       dots + labels + '</svg>';
   }
 
+  /* ---------------- Visual helpers ---------------- */
+
+  function funnelDiagram(m) {
+    const stages = [
+      ["Prospects", m.prospects, "#e8f7f3", "#0e9382"],
+      ["Qualified", m.qualifiedBrands, "#ebf2fd", "#3f72ce"],
+      ["Opportunities", m.opportunities, "#fff3e6", "#d9822b"],
+      ["Confirmed", m.confirmedDeals, "#f2eefc", "#7659c9"],
+    ];
+    const max = Math.max(...stages.map((s) => s[1]), 1);
+    return stages.map((s, i) => {
+      const rate = i ? Math.round((s[1] / stages[i - 1][1]) * 100) + "% of previous" : "entry point";
+      return '<div class="viz-row"><div class="viz-label">' + esc(s[0]) +
+        '<span class="viz-rate">' + rate + '</span></div>' +
+        '<div class="viz-track"><div class="viz-fill" style="width:' + Math.max(5, (s[1] / max) * 100) +
+        '%;background:' + s[2] + ';border-left:4px solid ' + s[3] + '"></div></div>' +
+        '<div class="viz-value">' + s[1] + '</div></div>';
+    }).join("");
+  }
+
+  function channelDiagram(warm, cold) {
+    const metrics = [
+      ["Interactions", warm.interactions, cold.interactions, (v) => A.fmtFull(v)],
+      ["Opportunities", warm.opportunities, cold.opportunities, (v) => String(v)],
+      ["Confirmed", warm.confirmed, cold.confirmed, (v) => String(v)],
+      ["Reported cash", warm.reportedCash, cold.reportedCash, (v) => A.fmtMoney(v)],
+    ];
+    return '<div class="channel-table"><div class="channel-head"><span></span><b>Warm / inbound</b><b>Cold</b></div>' +
+      metrics.map(([label, wv, cv, fmt]) => {
+        const max = Math.max(wv, cv, 1);
+        return '<div class="channel-row"><span class="channel-label">' + esc(label) + '</span>' +
+          '<div class="mini-track"><div class="mini-fill warm" style="width:' + Math.max(3, (wv / max) * 100) + '%"></div><em>' + fmt(wv) + '</em></div>' +
+          '<div class="mini-track"><div class="mini-fill cold" style="width:' + Math.max(3, (cv / max) * 100) + '%"></div><em>' + fmt(cv) + '</em></div></div>';
+      }).join("") + '</div>';
+  }
+
+  function targetDiagram(m) {
+    const deals = m.target ? m.target.deals : 0;
+    const cash = m.cashTarget || 0;
+    const rows = [
+      ["Confirmed deals", m.confirmedDeals, deals, m.confirmedDeals + " / " + deals + " target"],
+      ["Modeled cash", m.modeledCash, cash, A.fmtMoney(m.modeledCash) + " / " + A.fmtMoney(cash) + " target"],
+    ];
+    return rows.map(([label, value, goal, note]) => {
+      const pct = goal > 0 ? Math.min(100, (value / goal) * 100) : 0;
+      return '<div class="target-row"><div class="target-top"><b>' + esc(label) + '</b><span>' + esc(note) + '</span></div>' +
+        '<div class="target-track"><div class="target-fill" style="width:' + pct + '%"></div></div></div>';
+    }).join("");
+  }
+
   /* ---------------- Views ---------------- */
 
   /* ---------------- Simple views ---------------- */
@@ -169,10 +219,6 @@
   function renderDashboard(m) {
     const warm = m.groupMetrics.warm_or_inbound;
     const cold = m.groupMetrics.cold;
-    const stages = [
-      ["Prospect brands", m.prospects], ["Qualified", m.qualifiedBrands],
-      ["Opportunities", m.opportunities], ["Confirmed deals", m.confirmedDeals],
-    ];
     document.getElementById("view-dashboard").innerHTML =
       '<div class="kpi-grid">' +
       kpi("Reported cash", A.fmtMoney(m.reportedCash), m.confirmedDeals + " confirmed opportunities") +
@@ -181,13 +227,17 @@
       kpi("Open pipeline", A.fmtMoney(m.openPipelineValue), m.openPipelineCount + " open deals") +
       '</div>' +
       '<div class="grid-2">' +
-      '<div class="card"><div class="card-title">Funnel</div>' +
-      stages.map((s, i) => '<div class="step"><span class="step-n">' + (i + 1) + '</span><b>' + s[0] + '</b><strong>' + s[1] + '</strong></div>').join("") +
-      '<div class="note" style="margin-top:12px">' + m.qualifiedNoOpp + ' qualified brands still have no opportunity.</div></div>' +
-      '<div class="card"><div class="card-title">Warm vs cold</div>' +
-      '<div class="split"><div class="split-col"><span>Warm / inbound</span><strong>' + A.fmtMoney(warm.reportedCash) + '</strong><small>' + warm.confirmed + ' of ' + warm.opportunities + ' opps closed</small></div>' +
-      '<div class="split-col invert"><span>Cold outreach</span><strong>' + A.fmtMoney(cold.reportedCash) + '</strong><small>' + cold.confirmed + ' of ' + cold.opportunities + ' opps closed</small></div></div>' +
-      '<div class="note" style="margin-top:12px">' + A.fmtPct(warm.oppToConfirm) + ' vs ' + A.fmtPct(cold.oppToConfirm) + ' opp→confirm. Channel link is observational.</div></div>' +
+      '<div class="card"><div class="card-title">Acquisition funnel</div>' + funnelDiagram(m) +
+      '<div class="note" style="margin-top:10px">' + m.qualifiedNoOpp + ' qualified brands still have no opportunity.</div></div>' +
+      '<div class="card"><div class="card-title">Progress to target</div>' + targetDiagram(m) +
+      '<div class="note" style="margin-top:12px">Cash gap: <b>' + A.fmtMoney(m.cashTargetGap) + '</b>. Deals gap: <b>' + m.dealTargetGap + '</b>.</div></div>' +
+      '</div>' +
+      '<div class="grid-2">' +
+      '<div class="card"><div class="card-title">Warm vs cold — where cash comes from</div>' + channelDiagram(warm, cold) +
+      '<div class="note" style="margin-top:10px">' + A.fmtPct(warm.oppToConfirm) + ' vs ' + A.fmtPct(cold.oppToConfirm) + ' opp→confirm. Channel link is observational.</div></div>' +
+      '<div class="card"><div class="card-title">Cumulative confirmed value</div>' +
+      '<div class="chart-wrap">' + svgTrend(m.trend) + '</div>' +
+      '<div class="note">Reported INR by confirmation month, as of ' + esc(m.asOf) + '.</div></div>' +
       '</div>' +
       '<div class="card"><div class="card-title">Next best action</div>' +
       '<p>Close the <b>' + m.openPipelineCount + '</b> open deals worth <b>' + A.fmtMoney(m.openPipelineValue) + '</b>, then scale warm introductions. Cash gap to stretch: <b>' + A.fmtMoney(m.cashTargetGap) + '</b>.</p>' +
