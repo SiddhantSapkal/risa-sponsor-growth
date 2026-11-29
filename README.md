@@ -143,7 +143,7 @@ The sponsor workbook has `confirmed_value_inr` but **no receipts, payment dates 
 
 ## 6. The working product
 
-The UI is deliberately simple and high-contrast: **black, white and grey only**, three tabs, and collapsible sections instead of a crowded dashboard.
+The UI is deliberately simple but lively: a **bright light palette** (mint, blue, amber, violet, rose), larger readable typography, three tabs, collapsible sections and a persistent floating copilot instead of a crowded dashboard.
 
 ### Tabs
 1. **Dashboard** — four KPI cards, an executive diagnosis banner, and six lightweight figures: a proportional funnel diagram, progress-to-target bars, a grouped warm-vs-cold comparison, a cumulative confirmed-value line chart, conversion-health cards and a campaign cash ranking. The as-of date selector (2025-01-15 → 2025-04-20) rebuilds every figure and prevents future outcomes leaking into earlier snapshots.

@@ -151,15 +151,15 @@
     const area = padL + "," + (h - padB) + " " + pts + " " + x(trend.length - 1) + "," + (h - padB);
     const grid = [0, .25, .5, .75, 1].map((f) => {
       const gy = h - padB - f * (h - padT - padB);
-      return '<line x1="' + padL + '" y1="' + gy + '" x2="' + (w - padR) + '" y2="' + gy + '" stroke="#e8eef4"/>' +
-        '<text x="' + (padL - 7) + '" y="' + (gy + 3) + '" text-anchor="end" font-size="9" fill="#70849a">' + A.fmtMoney(max * f) + '</text>';
+      return '<line x1="' + padL + '" y1="' + gy + '" x2="' + (w - padR) + '" y2="' + gy + '" stroke="#dce9f2"/>' +
+        '<text x="' + (padL - 7) + '" y="' + (gy + 3) + '" text-anchor="end" font-size="9" fill="#6f8399">' + A.fmtMoney(max * f) + '</text>';
     }).join("");
-    const labels = trend.map((p, i) => '<text x="' + x(i) + '" y="' + (h - 9) + '" text-anchor="middle" font-size="9" fill="#70849a">' + esc(p.month.slice(2)) + '</text>').join("");
-    const dots = trend.map((p, i) => '<circle cx="' + x(i) + '" cy="' + y(p.cumulative) + '" r="3.5" fill="#0f9d8a"><title>' + esc(p.month) + ": " + A.fmtFull(p.cumulative) + '</title></circle>').join("");
+    const labels = trend.map((p, i) => '<text x="' + x(i) + '" y="' + (h - 9) + '" text-anchor="middle" font-size="9" fill="#6f8399">' + esc(p.month.slice(2)) + '</text>').join("");
+    const dots = trend.map((p, i) => '<circle cx="' + x(i) + '" cy="' + y(p.cumulative) + '" r="3.5" fill="#00a88f"><title>' + esc(p.month) + ": " + A.fmtFull(p.cumulative) + '</title></circle>').join("");
     return '<svg viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="Cumulative confirmed value by month">' +
-      '<defs><linearGradient id="trendFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0f9d8a" stop-opacity=".28"/><stop offset="100%" stop-color="#0f9d8a" stop-opacity="0"/></linearGradient></defs>' +
+      '<defs><linearGradient id="trendFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#00a88f" stop-opacity=".28"/><stop offset="100%" stop-color="#00a88f" stop-opacity="0"/></linearGradient></defs>' +
       grid + '<polygon points="' + area + '" fill="url(#trendFill)"/>' +
-      '<polyline points="' + pts + '" fill="none" stroke="#0f9d8a" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<polyline points="' + pts + '" fill="none" stroke="#00a88f" stroke-width="2.5" stroke-linejoin="round"/>' +
       dots + labels + '</svg>';
   }
 
@@ -167,10 +167,10 @@
 
   function funnelDiagram(m) {
     const stages = [
-      ["Prospects", m.prospects, "#e8f7f3", "#0e9382"],
-      ["Qualified", m.qualifiedBrands, "#ebf2fd", "#3f72ce"],
-      ["Opportunities", m.opportunities, "#fff3e6", "#d9822b"],
-      ["Confirmed", m.confirmedDeals, "#f2eefc", "#7659c9"],
+      ["Prospects", m.prospects, "#d7f6ee", "#00a88f"],
+      ["Qualified", m.qualifiedBrands, "#dce9ff", "#2f6ee8"],
+      ["Opportunities", m.opportunities, "#fff0d2", "#f0951f"],
+      ["Confirmed", m.confirmedDeals, "#e9dfff", "#7a4fd6"],
     ];
     const max = Math.max(...stages.map((s) => s[1]), 1);
     return stages.map((s, i) => {
